@@ -24,6 +24,8 @@ It also works for launch pad time, satellite images, ground station time and har
 
 Built for the AgentVerse Winterhack (Christmas Edition), 18 December 2026.
 
+**[Watch the 2-minute demo](https://haggle-space.vercel.app/demo.mp4)**
+
 ## Try it in ASI:One
 
 | Say this | To |
