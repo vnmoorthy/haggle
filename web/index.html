@@ -266,9 +266,10 @@ function pass(text) {
   const fact = (name, value) => value ? el("div", {}, el("small", { textContent: name }), el("b", { textContent: value })) : "";
   const main = el("div", { className: "main" }, el("small", { textContent: "Seat agreed" }), el("h2", { textContent: price }), el("b", { textContent: got?.[1] || "" }), el("div", { className: "facts" }, fact("Asking price", asking), fact("You saved", saved), fact("Listing", got?.[2])));
   if (fair) main.append(Object.assign(el("div"), { innerHTML: render(fair), style: "margin-top:18px" }));
-  return el("div", { className: "pass" }, main, el("div", { className: "stub" }, el("div", {}, el("small", { textContent: "Signed by both agents" }), el("span", { className: "seal", textContent: seal || "" })), el("div", { className: "bars" }), el("small", { textContent: "This is an agreed price, not a contract." })));
+  // Our own launch scene shows until the picture drawn for this deal arrives.
+  return el("div", { className: "pass" }, el("img", { src: "/scenes/pad.jpg", alt: "A rocket on a snowy launch pad" }), main, el("div", { className: "stub" }, el("div", {}, el("small", { textContent: "Signed by both agents" }), el("span", { className: "seal", textContent: seal || "" })), el("div", { className: "bars" }), el("small", { textContent: "This is an agreed price, not a contract." })));
 }
-function addPicture(url) { if (!url) return false; const img = el("img", { alt: "An illustration of the deal: a satellite and a rocket in the snow" }); img.onload = () => $(".pass")?.prepend(img); img.src = url; return true; }
+function addPicture(url) { if (!url) return false; const img = el("img", { alt: "An illustration of the deal: a satellite and a rocket in the snow" }); img.onload = () => { $(".pass img")?.remove(); $(".pass")?.prepend(img); }; img.src = url; return true; }
 
 function stage(now) { [...$("#stages").children].forEach((li, i) => { li.className = i < now ? "done" : i === now ? "now" : ""; }); }
 function atTable(yes) { $("#table").hidden = !yes; $("#order").hidden = yes; scrollTo({ top: 0 }); }
@@ -298,7 +299,7 @@ buy.onsubmit = async (e) => {
       if (moves.length && !ended) { $("#status").textContent = "The agents are bargaining"; $("#gap").hidden = false; stage(2); }
       for (; shown < moves.length; shown++) { $("#talk").append(line(moves[shown])); closeGap(moves[shown]); }
       const text = messages.at(-1); if (!text) { if (moves.at(-1)?.kind === "accept") { $("#status").textContent = "Both agents are signing"; stage(3); } return false; }
-      if (ended) return addPicture(picture) || Date.now() - ended > 80000;
+      if (ended) return addPicture(picture) || Date.now() - ended > 120000;
       const good = text.startsWith("# 🤝"); ended = Date.now();
       if (!moves.length) { atTable(false); box.innerHTML = render(text); board(); return true; }
       $("#status").textContent = good ? "You got the seat" : "No deal this time"; stage(good ? 4 : -1); $("#deal").replaceChildren(pass(text)); scrollTo({ top: 0, behavior: "smooth" });
