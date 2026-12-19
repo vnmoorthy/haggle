@@ -92,7 +92,7 @@ A deal counts only when both agents sign the same item at the same price. The re
 | **BAND** | The trading floor. Bargaining appears live in a shared room, and each person's limit goes through a private room with their own agent | `band_*` in [`src/core.py`](src/core.py) |
 | **Glasser** | Price research. The Deal Desk searches current prices before the first offer | `search_prices` in [`src/desk.py`](src/desk.py) |
 | **Runware** | Draws a picture of each deal while the agents bargain | `draw_with_runware` in [`src/desk.py`](src/desk.py) |
-| **Shelled AI** | Builds and hosts the public storefront, which calls the same live agents. Its free Eye.Art tool made the launch scenes and is the backup for deal pictures | [`docs/shelled-prompt.md`](docs/shelled-prompt.md) |
+| **Shelled AI** | Its free Eye.Art tool made the launch scenes and is the backup for deal pictures | `draw_with_eye_art` in [`src/desk.py`](src/desk.py) |
 
 ```mermaid
 flowchart LR
