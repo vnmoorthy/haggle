@@ -208,7 +208,9 @@ async def on_sheet(ctx: Context, sender: str, msg: DealSheet):
 
 @crew.on_message(Picture)
 async def on_picture(ctx: Context, sender: str, msg: Picture):
-    to = pop_item(ctx, "awaiting_picture", msg.deal_id) if sender == DESK_ADDRESS else None
+    to = (ctx.storage.get("awaiting_picture") or {}).get(msg.deal_id) if sender == DESK_ADDRESS else None
+    if to and (to.get("room") or msg.notes):  # chats keep waiting for the notes
+        pop_item(ctx, "awaiting_picture", msg.deal_id)
     picture = f"![The deal]({msg.url})" if msg.url.startswith("https://") else ""
     if to and to.get("room"):
         if picture:

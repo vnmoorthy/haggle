@@ -172,14 +172,16 @@ async def announce(ctx: Context, item: str, price: int) -> str:
 
 
 async def wrap_up(ctx: Context, deal_id: str, item: str, price: int) -> None:
-    """After the handshake: the picture, Santa's announcement and the source check go out together."""
+    """After the handshake: the picture goes out as soon as it's drawn, then again with the bought creations' notes if they answer."""
     async def nothing():
         return ""
 
-    url, announcement, check = await asyncio.gather(
-        PICTURES.pop(deal_id, None) or nothing(), announce(ctx, item, price), CHECKS.pop(deal_id, None) or nothing())
-    notes = "\n\n".join(note for note in (announcement, check) if note)
-    if url or notes:
+    extras = asyncio.ensure_future(asyncio.gather(announce(ctx, item, price), CHECKS.pop(deal_id, None) or nothing()))
+    url = await (PICTURES.pop(deal_id, None) or nothing())
+    if url:
+        await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url))
+    notes = "\n\n".join(note for note in await extras if note)
+    if notes:
         await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url, notes=notes))
 
 

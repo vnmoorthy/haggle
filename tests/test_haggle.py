@@ -136,6 +136,23 @@ def test_a_deal_lands_between_both_secret_limits(world):
     assert sold[0][0] == sold[1][0], "the result lands in the seller's own chat"
 
 
+def test_the_picture_does_not_wait_for_slow_bought_creations(world):
+    modules, _ = world
+
+    async def slow_announcement(ctx, item, price):
+        await asyncio.sleep(3)
+        return "Santa says hello"
+
+    modules["desk"].announce = slow_announcement
+    buyer, bought = person("bea", modules["buyer"].agent.address, "")
+    seller, _ = person("sam", modules["seller"].agent.address, f"Sell 50 kg of launch capacity to 525 km orbit, March 2027. Asking $300,000, lowest ${FLOOR:,}",
+                       lambda t: buyer.queue.append(f"Buy {re.search(r'[A-Z]+-[0-9]{4}', t).group()}, most I'll pay ${TOP:,}") if "Listed" in t else None)
+    run_until(modules, [buyer, seller], lambda: len(bought) == 3)
+    deal, with_picture, with_notes = (text for _, text in bought)
+    assert with_picture == deal + "\n\n![The deal](https://example.com/deal.jpg)"
+    assert with_notes == with_picture + "\n\nSanta says hello"
+
+
 def test_secret_limits_never_leak(world):
     bought, sold = trade(world)
     for prompt in world[1]:
