@@ -23,6 +23,7 @@ FLOOR, TOP = 223_417, 257_893  # unusual numbers, so a leak is easy to spot
 
 def load_agents(tag):
     """Load the built files exactly as they ship, but with a test identity."""
+    asyncio.set_event_loop(asyncio.new_event_loop())  # agents need one, and the test before may have closed its own
     modules = {}
     for name, code in build.build({}).items():
         module = types.ModuleType(name)
@@ -131,7 +132,7 @@ def test_a_deal_lands_between_both_secret_limits(world):
     seal = re.search(r"Deal seal `(\w{12})`", bought[0][1]).group(1)
     assert seal in sold[1][1], "both people get the same seal"
     assert "inside the fair range" in bought[0][1]
-    assert bought[1][1] == "![The deal](https://example.com/deal.jpg)", "the picture follows the deal"
+    assert bought[1][1] == bought[0][1] + "\n\n![The deal](https://example.com/deal.jpg)", "the picture brings the deal along, since ASI:One shows only the newest reply"
     assert sold[0][0] == sold[1][0], "the result lands in the seller's own chat"
 
 
