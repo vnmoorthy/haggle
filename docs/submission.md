@@ -26,4 +26,5 @@
 
 **We bought:**
 - **Santa Voice**, by santa_claus: reads the final deal aloud after both agents sign. Connected and working in ASI:One.
-- _Second and third: add them once their creators approve_
+- **Access Guard**, by jasimarshad: removes personal details from the listing before Santa Voice reads it aloud. Connected and working.
+- _Third: add it once its creator approves_

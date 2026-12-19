@@ -17,6 +17,7 @@ CHECKS = {}  # source checks in progress, by deal
 # and its name is in the CREATIONS setting, such as CREATIONS=voice,verifier
 BOUGHT = {
     "voice": "agent1qgz4xnt3srjtuptp4rhryz42m77nt03j9ztufl8gywuxvvvyj7nq2p52ssn",  # Santa Voice, by santa_claus
+    "guard": "agent1qwk5r39whx7cyk4fnalzqclk5l42jphnaf0xer50fhuwmxw0pxskxa72whd",  # Access Guard, by jasimarshad
     "verifier": "agent1qvxtuwej58zdn8htcye2x4ckzeltpyq3neh8a567s055tnx6pwygsv86rc8",  # Verifier, by nergisrahimzade123
     "factcheck": "agent1qv6zcpamkq54hs2cnrfhcf86c63pfjrwknh36ckavuxaf44x85j7ujr3p9c",  # Fact Checker, by aishwaryasrivastava922
 }
@@ -151,18 +152,35 @@ async def check_price_claim(ctx: Context, fair: dict) -> str:
         f"🧐 Price claim check: **{claim.lower()}** (Fact Checker, by aishwaryasrivastava922)" if claim else "") if note)
 
 
+async def without_personal_details(ctx: Context, item: str) -> str:
+    """Have Access Guard remove phone numbers, emails and addresses. "" if it's off or its answer is unclear."""
+    reply = await ask_bought(ctx, "guard", f"redact: {item}", r"[\s\S]+", 12)
+    ctx.logger.info(f"Access Guard replied: {reply[:300]!r}")
+    start = reply.find(item[:10])
+    return reply[start:].splitlines()[0].strip() if start >= 0 else ""
+
+
+async def announce(ctx: Context, item: str, price: int) -> str:
+    """Access Guard cleans the listing, then Santa Voice reads the result aloud."""
+    safe = await without_personal_details(ctx, item)
+    spoken = safe or ("A ride to space" if "guard" in SETTINGS.get("CREATIONS", "").split(",") else item)  # if unsure, say less
+    voice = await ask_bought(ctx, "voice", f"santa: Ho ho ho! We have a deal. {spoken}, sold for {price:,} dollars. Merry Christmas, and clear skies for launch!",
+                             r"https://[^\s)>\]\"']+")
+    notes = [f"🎅 [Hear Santa announce the deal]({voice}) (Santa Voice, by santa_claus)" if voice else "",
+             "🛡️ Checked for personal details before Santa read it aloud (Access Guard, by jasimarshad)" if voice and safe else ""]
+    return "\n\n".join(note for note in notes if note)
+
+
 async def wrap_up(ctx: Context, deal_id: str, item: str, price: int) -> None:
     """After the handshake: the picture, Santa's announcement and the source check go out together."""
     async def nothing():
         return ""
 
-    say = f"santa: Ho ho ho! We have a deal. {item}, sold for {price:,} dollars. Merry Christmas, and clear skies for launch!"
-    url, voice, check = await asyncio.gather(
-        PICTURES.pop(deal_id, None) or nothing(), ask_bought(ctx, "voice", say, r"https://[^\s)>\]\"']+"), CHECKS.pop(deal_id, None) or nothing())
-    notes = [f"🎅 [Hear Santa announce the deal]({voice}) (Santa Voice, by santa_claus)" if voice else "",
-             check]
-    if url or any(notes):
-        await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url, notes="\n\n".join(n for n in notes if n)))
+    url, announcement, check = await asyncio.gather(
+        PICTURES.pop(deal_id, None) or nothing(), announce(ctx, item, price), CHECKS.pop(deal_id, None) or nothing())
+    notes = "\n\n".join(note for note in (announcement, check) if note)
+    if url or notes:
+        await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url, notes=notes))
 
 
 @crew.on_message(PriceQuestion)
