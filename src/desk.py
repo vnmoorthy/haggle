@@ -18,6 +18,7 @@ CHECKS = {}  # source checks in progress, by deal
 BOUGHT = {
     "voice": "agent1qgz4xnt3srjtuptp4rhryz42m77nt03j9ztufl8gywuxvvvyj7nq2p52ssn",  # Santa Voice, by santa_claus
     "verifier": "agent1qvxtuwej58zdn8htcye2x4ckzeltpyq3neh8a567s055tnx6pwygsv86rc8",  # Verifier, by nergisrahimzade123
+    "factcheck": "agent1qv6zcpamkq54hs2cnrfhcf86c63pfjrwknh36ckavuxaf44x85j7ujr3p9c",  # Fact Checker, by aishwaryasrivastava922
 }
 WAITING = {address: [] for address in BOUGHT.values()}  # questions each one hasn't answered yet
 
@@ -140,6 +141,16 @@ def hear_bought(sender: str, msg: ChatMessage) -> None:
             return
 
 
+async def check_price_claim(ctx: Context, fair: dict) -> str:
+    """Have the reason behind our fair price checked while the agents bargain."""
+    source, claim = await asyncio.gather(
+        ask_bought(ctx, "verifier", f"{fair['why']} {fair['url']}", r"\b(supported|contradicted|mismatch|not enough info|unverifiable)\b", 60) if fair["url"] else asyncio.sleep(0, ""),
+        ask_bought(ctx, "factcheck", fair["why"], r"\b(mostly true|true|misleading|false|unverifiable)\b", 60))
+    return "\n\n".join(note for note in (
+        f"🔎 Price source check: **{source.lower()}** (Verifier, by nergisrahimzade123)" if source else "",
+        f"🧐 Price claim check: **{claim.lower()}** (Fact Checker, by aishwaryasrivastava922)" if claim else "") if note)
+
+
 async def wrap_up(ctx: Context, deal_id: str, item: str, price: int) -> None:
     """After the handshake: the picture, Santa's announcement and the source check go out together."""
     async def nothing():
@@ -149,7 +160,7 @@ async def wrap_up(ctx: Context, deal_id: str, item: str, price: int) -> None:
     url, voice, check = await asyncio.gather(
         PICTURES.pop(deal_id, None) or nothing(), ask_bought(ctx, "voice", say, r"https://[^\s)>\]\"']+"), CHECKS.pop(deal_id, None) or nothing())
     notes = [f"🎅 [Hear Santa announce the deal]({voice}) (Santa Voice, by santa_claus)" if voice else "",
-             f"🔎 Price source check: **{check.lower()}** (Verifier, by nergisrahimzade123)" if check else ""]
+             check]
     if url or any(notes):
         await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url, notes="\n\n".join(n for n in notes if n)))
 
@@ -159,9 +170,8 @@ async def on_question(ctx: Context, sender: str, msg: PriceQuestion):
     PICTURES[msg.deal_id] = asyncio.ensure_future(draw_deal(ctx, msg.item))  # start early, so it's ready soon after the handshake
     fair = await fair_price(ctx, msg.item, msg.asking)
     put_item(ctx, "fair", msg.deal_id, fair)
-    if fair["url"]:
-        CHECKS[msg.deal_id] = asyncio.ensure_future(ask_bought(
-            ctx, "verifier", f"{fair['why']} {fair['url']}", r"\b(supported|contradicted|mismatch|not enough info|unverifiable)\b", 60))
+    if fair["why"]:
+        CHECKS[msg.deal_id] = asyncio.ensure_future(check_price_claim(ctx, fair))
     await ctx.send(sender, PriceNote(deal_id=msg.deal_id, low=fair["low"], high=fair["high"], source=fair["url"]))
 
 
