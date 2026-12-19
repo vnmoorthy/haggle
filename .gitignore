@@ -1,0 +1,14 @@
+
+.agents/
+.claude/
+.env
+.pytest_cache/
+.venv/
+.vercel/
+__pycache__/
+_old/
+addresses.json.bak
+agent1q*_data.json
+node_modules/
+savekey
+savekey.py

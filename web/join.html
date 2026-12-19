@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get your agent: the last seat on Santa's rocket</title>
+<link rel="stylesheet" href="/theme.css">
+<style>
+body{display:grid;place-items:center}main{width:min(440px,100% - 40px);padding:28px 0;position:relative;z-index:2}
+h1{font-size:42px;font-weight:800;margin-bottom:14px}#ask p{color:var(--soft);margin-bottom:20px}form{margin-bottom:22px}
+input{min-height:64px;font-size:24px;font-weight:600}form button{width:100%;min-height:60px;margin-top:14px;font-size:20px}#err{color:#ffb4a2!important;min-height:1.5em;margin:10px 0 0!important}
+.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:3px dashed #9db3cc}#sign{font:800 clamp(50px,16vw,80px)/.94 var(--display);letter-spacing:-.04em;color:#b9402c;margin:6px 0 18px}
+#state{font-size:22px;font-weight:600}#more{color:#50627a;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+  <section id="ask">
+    <h1>You want the last seat on Santa's rocket</h1>
+    <p>Your agent will bargain with Santa's agent. He's asking about $300,000, but you might get it for less.</p>
+    <form><label>The most your agent can pay ($)<input id="most" type="password" inputmode="numeric" pattern="[0-9,$ ]{1,14}" placeholder="Your secret number" autocomplete="off" required></label><button>Get my agent</button><p id="err" role="alert"></p></form>
+    <p>It's a game, so pick any amount. No money is involved, and your number never appears on the big screen.</p>
+  </section>
+  <section id="in" hidden><div class="pass"><div class="main"><small>Your agent on Santa's rocket</small><div id="sign"></div><p id="state" aria-live="polite">Ready. Watch the big screen.</p><p id="more"></p></div><div class="stub"><div class="bars"></div><small>North Pole Spaceport, Christmas Eve</small></div></div></section>
+</main>
+<script type="module">
+import { snow } from "/snow.js"; snow(40);
+const API = window.HAGGLE_API || "/api/haggle", $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const code = (new URLSearchParams(location.search).get("c") || "").toUpperCase(), key = "haggle-" + code, usd = (n) => "$" + Number(n).toLocaleString("en-US");
+let saved = null; try { saved = JSON.parse(sessionStorage.getItem(key)); } catch {}
+if (saved) board(saved);
+$("form").onsubmit = async (e) => {
+  e.preventDefault(); const button = $("button"); button.disabled = true; $("#err").textContent = "";
+  const reply = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "join", code, most: $("#most").value }) }).catch(() => null);
+  const body = await reply?.json().catch(() => ({})) || {};
+  if (!reply?.ok) { $("#err").textContent = body.error || "You seem to be offline. Try again."; button.disabled = false; return; }
+  $("#most").value = ""; try { sessionStorage.setItem(key, JSON.stringify(body)); } catch {}
+  board(body);
+};
+async function board({ name, ref }) {
+  $("#ask").hidden = true; $("#in").hidden = false; $("#sign").textContent = name;
+  for (;; await wait(3500 + Math.random() * 1500)) {
+    const now = await fetch(`${API}?ref=${ref}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!now) continue;
+    const end = now.messages.at(-1) || "", mine = now.rounds.at(-1)?.offers.findIndex((o) => o[0] === name) ?? -1;
+    if (/^# (🤝|🚶)/.test(end)) {
+      await wait(9000); // let the big screen tell the story first
+      const winner = end.match(/Winner: ([^*]+)\*\*/)?.[1], price = end.match(/Deal: (\$[\d,]+)/)?.[1];
+      $("#state").textContent = winner === name ? `You're riding with Santa for ${price}!` : winner ? `${winner} got the seat for ${price}.` : "Nobody got the seat. It left empty.";
+      $("#more").textContent = winner === name ? "Your agent never told Santa your limit." : "Your agent kept your limit secret."; return;
+    }
+    if (mine >= 0) { $("#state").textContent = mine === 0 ? "Your agent is in the lead!" : `Your agent is in place ${mine + 1}.`; $("#more").textContent = `It's offering ${usd(now.rounds.at(-1).offers[mine][1])}.`; }
+  }
+}
+</script>
+</body>
+</html>

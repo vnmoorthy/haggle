@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&family=Martian+Mono:wght@400;700&display=swap");
+:root{--night:#071224;--deep:#0e2140;--panel:#12294d;--line:#2a4775;--ice:#eef5fb;--soft:#a9bfd8;--flame:#ff8a3d;--star:#ffd166;--buy:#7db4ff;--sell:#ff8a3d;--deal:#5fd39a;--display:"Bricolage Grotesque",sans-serif;--mono:"Martian Mono",ui-monospace,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--night)}
+body{margin:0;color:var(--ice);font:17px/1.55 Figtree,system-ui,sans-serif;background:radial-gradient(60% 420px at 22% 0,#1f7a6c66,#0000),radial-gradient(50% 380px at 70% 0,#5b3fa055,#0000),linear-gradient(var(--night),#0e2140 900px,#17345f) no-repeat;min-height:100dvh}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+a{color:var(--star)}p{margin:0}
+button,.button{min-height:52px;border:0;border-radius:12px;background:var(--flame);color:#1d0d02;font:600 18px Figtree,sans-serif;padding:0 26px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .12s,background .12s}
+button:hover,.button:hover{background:#ffa15f}button:active{transform:translateY(1px)}button:disabled{background:#51688a;color:#dbe6f2;cursor:wait}
+.quiet{background:#ffffff14;color:var(--ice)}.quiet:hover{background:#ffffff26}
+label{font-weight:600;font-size:15px;display:block}
+input{display:block;width:100%;min-height:54px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:#07122499;color:var(--ice);font:400 18px Figtree,sans-serif;padding:0 16px}
+input::placeholder{color:#8ba3bf}.secret input{border-style:dashed;border-color:var(--star)}
+:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.hint{color:var(--soft);font-size:15px}.bad{color:#ffb4a2;font-weight:600}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:3}
+/* The boarding pass */
+.pass{display:grid;grid-template-columns:1fr 210px;background:var(--ice);color:#0b1830;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -30px #000}
+.pass .main{padding:28px 30px}.pass .stub{padding:28px 24px;border-left:3px dashed #9db3cc;display:flex;flex-direction:column;gap:14px;justify-content:space-between}
+.pass h2{font-size:clamp(40px,6vw,68px);color:#0f6b4c;margin:4px 0 12px}.pass small{display:block;color:#50627a;font-size:14px}.pass b{font-size:18px}
+.pass .facts{display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:20px}.pass a{color:#1d4fa3}
+.pass img{display:block;width:100%;height:230px;object-fit:cover;grid-column:1/-1}
+.seal{font:700 15px var(--mono);word-break:break-all}
+.bars{height:54px;background:repeating-linear-gradient(90deg,#0b1830 0 3px,#0000 3px 5px,#0b1830 5px 6px,#0000 6px 10px,#0b1830 10px 14px,#0000 14px 17px)}
+.pass.none{grid-template-columns:1fr}.pass.none h2{color:#50627a}
+@media(max-width:700px){.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:3px dashed #9db3cc}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

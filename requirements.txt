@@ -1,0 +1,6 @@
+uagents==0.27.0
+openai
+httpx
+requests
+pytest
+pytest-xdist
