@@ -1,5 +1,7 @@
 // Connects the web app to the Haggle agents through BAND.
 // POST starts something and returns a ref. GET ?ref= returns everything said about it so far.
+import { RIDES } from "../rides.js";
+
 const API = "https://app.band.ai/api/v1/agent/chats";
 const recent = new Map(); // best effort, per server instance
 
@@ -29,6 +31,12 @@ const dollars = (v) => { const n = String(v ?? "").replace(/[\s,$]/g, ""); retur
 // Returns [side, message] or an error to show the visitor.
 function request(body) {
   if (body.action === "listings") return ["SELLER", "listings"];
+  if (body.action === "ride") {
+    const ride = RIDES.find((r) => r.id === body.id);
+    if (!ride) return "Choose a ride from the list.";
+    const share = 70 + (crypto.getRandomValues(new Uint32Array(1))[0] % 13); // the hidden lowest price, 70% to 82% of asking
+    return ["SELLER", `Sell ${ride.item}. Asking $${ride.asking}, lowest $${Math.round((ride.asking * share) / 100)}`];
+  }
   if (body.action === "sell") {
     const item = String(body.item || "").replace(/[\s\[\]$]+/g, " ").trim();
     const asking = dollars(body.asking), lowest = dollars(body.lowest);

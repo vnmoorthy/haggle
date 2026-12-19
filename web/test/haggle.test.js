@@ -66,3 +66,11 @@ test("a phone joins with a given call sign, and only the presenter can launch", 
   assert.deepEqual(body.rounds[0].offers, [["Nova Yak 2", 120000]]);
   assert.equal(body.messages.length, 1);
 });
+
+test("a test ride is listed with a hidden lowest price chosen on the server", async () => {
+  const { code, body } = await call("POST", { action: "ride", id: "orbit", lowest: 1 });
+  assert.equal(code, 202); assert.deepEqual(Object.keys(body), ["ref"]);
+  const [, asking, lowest] = sent[0][1].content.match(/^Sell 50 kg to 525 km orbit, March 2027\. Asking \$(\d+), lowest \$(\d+) /).map(Number);
+  assert.equal(sent[0][0], "sr"); assert.ok(lowest >= 210000 && lowest <= 246000, `${lowest} of ${asking}`);
+  assert.equal((await call("POST", { action: "ride", id: "nope" })).code, 400);
+});
