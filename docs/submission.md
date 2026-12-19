@@ -24,4 +24,6 @@
 
 **Repo:** https://github.com/vnmoorthy/haggle
 
-**We bought:** _name, creator and what it does in our project, for each of the three_
+**We bought:**
+- **Santa Voice**, by santa_claus: reads the final deal aloud after both agents sign. Connected and working in ASI:One.
+- _Second and third: add them once their creators approve_

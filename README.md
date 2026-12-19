@@ -110,7 +110,9 @@ flowchart LR
 
 ## Built with other people's work
 
-Creations bought on the Winterhack marketplace, and who made them: `TBD`
+Creations bought on the Winterhack marketplace, and who made them:
+
+- **Santa Voice**, by `santa_claus`: when both agents have signed, Deal Desk sends it the result and the buyer gets a link to hear Santa announce the deal.
 
 ## Run it yourself
 
