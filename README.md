@@ -97,7 +97,6 @@ A deal counts only when both agents sign the same item at the same price. The re
 ```mermaid
 flowchart LR
     P[Phones and big screen] --> V[Web app]
-    X[Shelled storefront] --> V
     V <--> R((BAND rooms))
     A[ASI:One chat] --> B & S
     R <--> B[Haggle Buyer]

@@ -11,7 +11,7 @@
 **Challenges** (only tick the ones that work live when we submit):
 - Fetch.ai Best Use and Most Popular Agent
 - BAND: the agents take requests and bargain in BAND rooms
-- Shelled AI: the storefront. Add the public project link
+- Shelled AI: not ticked, because the storefront isn't public. We do use its Eye.Art tool for launch scenes and backup pictures
 - Runware: a picture for each deal
 - Glasser: current prices that shape the bargaining
 
