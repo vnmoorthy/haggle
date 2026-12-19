@@ -28,7 +28,7 @@ createServer(async (req, res) => {
     if (action === "buy") return res.end(JSON.stringify({ moves: moves.slice(0, polls * 2), messages: polls > 2 ? [deal] : [] }));
     return res.end(JSON.stringify({ moves: [], messages: action === "sell" ? ["# 🏷️ Listed: LAUNC-4821\n**50 kg of launch capacity to 525 km orbit**, asking $300,000.\n\nYour lowest price stays with me."] : ["**For sale now**\n- `GROUN-2214` 40 hours of ground station time, Alaska: $18,000\n- `CUBES-9031` 6U cubesat slot, polar orbit, June 2027: $410,000\n- `LAUNC-4821` 50 kg of launch capacity to 525 km orbit: $300,000"] }));
   }
-  const file = { "/render.js": "render.js", "/snow.js": "snow.js", "/theme.css": "theme.css", "/pad.jpg": "pad.jpg", "/stage": "stage.html", "/join": "join.html" }[path] || "index.html";
+  const file = { "/render.js": "render.js", "/snow.js": "snow.js", "/theme.css": "theme.css", "/pad.jpg": "pad.jpg", ...Object.fromEntries(["pad", "plain", "liftoff", "climb", "orbit", "sunrise", "hero", "climb-right"].map((n) => [`/scenes/${n}.jpg`, `scenes/${n}.jpg`])), "/stage": "stage.html", "/join": "join.html" }[path] || "index.html";
   res.setHeader("content-type", { js: "text/javascript", css: "text/css", jpg: "image/jpeg" }[file.split(".").pop()] || "text/html");
   res.end(await readFile(new URL(file, import.meta.url)));
 }).listen(4173);

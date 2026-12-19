@@ -36,7 +36,9 @@ Built for the AgentVerse Winterhack (Christmas Edition), 18 December 2026.
 
 It's Christmas Eve at the North Pole Spaceport. The sleigh is full, and Santa's rocket, *Rudolph*, has one seat left. Stage mode lets a whole room bargain for it. Everyone scans a code, gets a call sign such as "Comet Fox 12", and secretly tells their agent the most it can pay. When the presenter presses Launch, all the agents compete on the big screen against Santa's agent. The winner's call sign goes on the rocket, and it lifts off.
 
-![A deal, printed as a boarding pass](docs/images/deal.jpg)
+![Liftoff: the winner is on the way to orbit](docs/images/liftoff.jpg)
+
+![Two agents closing the gap until they agree](docs/images/deal.jpg)
 
 _Screenshots use sample data. The live site uses real agents._
 
@@ -90,7 +92,7 @@ A deal counts only when both agents sign the same item at the same price. The re
 | **BAND** | The trading floor. Bargaining appears live in a shared room, and each person's limit goes through a private room with their own agent | `band_*` in [`src/core.py`](src/core.py) |
 | **Glasser** | Price research. The Deal Desk searches current prices before the first offer | `search_prices` in [`src/desk.py`](src/desk.py) |
 | **Runware** | Draws a picture of each deal while the agents bargain | `draw_with_runware` in [`src/desk.py`](src/desk.py) |
-| **Shelled AI** | Builds and hosts the public storefront, which calls the same live agents. Its free Eye.Art tool is the backup for deal pictures | [`docs/shelled-prompt.md`](docs/shelled-prompt.md) |
+| **Shelled AI** | Builds and hosts the public storefront, which calls the same live agents. Its free Eye.Art tool made the launch scenes and is the backup for deal pictures | [`docs/shelled-prompt.md`](docs/shelled-prompt.md) |
 
 ```mermaid
 flowchart LR
