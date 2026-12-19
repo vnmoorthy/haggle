@@ -84,6 +84,7 @@ class Picture(Model):
     """Pictures can take a while, so they follow the deal instead of holding it up."""
     deal_id: str
     url: str
+    notes: str = ""  # what the bought creations added
 
 
 # ---- Chat helpers ------------------------------------------------------------

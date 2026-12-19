@@ -11,6 +11,15 @@ HELP = """⚖️ **I estimate what a space deal is worth, and I seal deals betwe
 Ask me: `What's a fair price for 50 kg of launch capacity to 525 km orbit?`"""
 
 PICTURES = {}  # drawings in progress, by deal
+CHECKS = {}  # source checks in progress, by deal
+
+# Agents we bought on the hackathon marketplace. Each one works only once its creator has approved us
+# and its name is in the CREATIONS setting, such as CREATIONS=voice,verifier
+BOUGHT = {
+    "voice": "agent1qgz4xnt3srjtuptp4rhryz42m77nt03j9ztufl8gywuxvvvyj7nq2p52ssn",  # Santa Voice, by santa_claus
+    "verifier": "agent1qvxtuwej58zdn8htcye2x4ckzeltpyq3neh8a567s055tnx6pwygsv86rc8",  # Verifier, by nergisrahimzade123
+}
+WAITING = {address: [] for address in BOUGHT.values()}  # questions each one hasn't answered yet
 
 agent = Agent()
 crew = Protocol(name="HaggleTalks", version="1.0.0")
@@ -105,11 +114,54 @@ async def draw_with_eye_art(prompt: str) -> str:
     return ""
 
 
+async def ask_bought(ctx: Context, name: str, text: str, wanted: str, timeout: int = 25) -> str:
+    """Ask a bought creation, and return only the part of its reply that matches. "" if it's off, slow or unclear."""
+    if name not in SETTINGS.get("CREATIONS", "").split(","):
+        return ""
+    reply = asyncio.get_running_loop().create_future()
+    WAITING[BOUGHT[name]].append((re.compile(wanted, re.I), reply))
+    try:
+        await send_in_session(ctx, str(uuid4()), BOUGHT[name], chat(text))
+        return await asyncio.wait_for(reply, timeout)
+    except Exception as error:
+        ctx.logger.warning(f"{name} didn't answer: {error!r}")
+        return ""
+    finally:
+        WAITING[BOUGHT[name]][:] = [w for w in WAITING[BOUGHT[name]] if w[1] is not reply]
+
+
+def hear_bought(sender: str, msg: ChatMessage) -> None:
+    """Match a creation's reply to the oldest question it fits. "One moment" messages fit none."""
+    links = [r.uri for c in msg.content for r in (c.resource if isinstance(getattr(c, "resource", None), list) else [getattr(c, "resource", None)]) if r]
+    text = "\n".join([msg.text(), *links])
+    for wanted, reply in WAITING[sender]:
+        if not reply.done() and (found := wanted.search(text)):
+            reply.set_result(found.group())
+            return
+
+
+async def wrap_up(ctx: Context, deal_id: str, item: str, price: int) -> None:
+    """After the handshake: the picture, Santa's announcement and the source check go out together."""
+    async def nothing():
+        return ""
+
+    say = f"santa: Ho ho ho! We have a deal. {item}, sold for {price:,} dollars. Merry Christmas, and clear skies for launch!"
+    url, voice, check = await asyncio.gather(
+        PICTURES.pop(deal_id, None) or nothing(), ask_bought(ctx, "voice", say, r"https://[^\s)>\]\"']+"), CHECKS.pop(deal_id, None) or nothing())
+    notes = [f"🎅 [Hear Santa announce the deal]({voice}) (Santa Voice, by santa_claus)" if voice else "",
+             f"🔎 Price source check: **{check.lower()}** (Verifier, by nergisrahimzade123)" if check else ""]
+    if url or any(notes):
+        await ctx.send(BUYER_ADDRESS, Picture(deal_id=deal_id, url=url, notes="\n\n".join(n for n in notes if n)))
+
+
 @crew.on_message(PriceQuestion)
 async def on_question(ctx: Context, sender: str, msg: PriceQuestion):
     PICTURES[msg.deal_id] = asyncio.ensure_future(draw_deal(ctx, msg.item))  # start early, so it's ready soon after the handshake
     fair = await fair_price(ctx, msg.item, msg.asking)
     put_item(ctx, "fair", msg.deal_id, fair)
+    if fair["url"]:
+        CHECKS[msg.deal_id] = asyncio.ensure_future(ask_bought(
+            ctx, "verifier", f"{fair['why']} {fair['url']}", r"\b(supported|contradicted|mismatch|not enough info|unverifiable)\b", 60))
     await ctx.send(sender, PriceNote(deal_id=msg.deal_id, low=fair["low"], high=fair["high"], source=fair["url"]))
 
 
@@ -136,15 +188,16 @@ async def on_signature(ctx: Context, sender: str, msg: Signature):
     sheet = DealSheet(deal_id=msg.deal_id, price=msg.price, seal=seal, fair=verdict(msg.price, fair))
     for side in (BUYER_ADDRESS, SELLER_ADDRESS):
         await ctx.send(side, sheet)
-    drawing = PICTURES.pop(msg.deal_id, None)
-    if drawing and (url := await drawing):
-        await ctx.send(BUYER_ADDRESS, Picture(deal_id=msg.deal_id, url=url))
+    asyncio.ensure_future(wrap_up(ctx, msg.deal_id, msg.item, msg.price))  # in the background, so replies can still come in
 
 
 @chat_proto.on_message(ChatMessage)
 async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     await acknowledge(ctx, sender, msg)
     if not first_time(ctx, msg.msg_id):
+        return
+    if sender in WAITING:
+        hear_bought(sender, msg)
         return
     item = re.sub(r"^\W*(?:what(?:'s| is) (?:a |the )?fair price (?:for|of)|how much (?:is|for)|price(?: check)?:?)\s*", "", clean(msg.text()), flags=re.I).strip(" ?.")
     if len(item) < 4 or re.fullmatch(r"(hi|hello|hey|help)\W*", item, re.I):

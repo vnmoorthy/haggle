@@ -209,10 +209,13 @@ async def on_sheet(ctx: Context, sender: str, msg: DealSheet):
 @crew.on_message(Picture)
 async def on_picture(ctx: Context, sender: str, msg: Picture):
     to = pop_item(ctx, "awaiting_picture", msg.deal_id) if sender == DESK_ADDRESS else None
-    if to and msg.url.startswith("https://"):
-        # ASI:One shows only the newest reply, so the picture has to bring the deal along with it.
-        deal = "" if to.get("room") else to.get("text", "") + "\n\n"
-        await answer(ctx, to, f"{deal}![The deal]({msg.url})")
+    picture = f"![The deal]({msg.url})" if msg.url.startswith("https://") else ""
+    if to and to.get("room"):
+        if picture:
+            await answer(ctx, to, picture)  # the website expects the picture on its own
+    elif to and (picture or msg.notes):
+        # ASI:One shows only the newest reply, so this one has to bring the deal along with it.
+        await answer(ctx, to, "\n\n".join(part for part in (to.get("text"), picture, msg.notes) if part))
 
 
 async def finish(ctx: Context, talk: dict, text: str) -> None:
